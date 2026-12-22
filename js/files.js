@@ -20,9 +20,9 @@ const Files = (()=>{
       for(const t of ob.getElementsByTagNameNS('*','triangle'))for(const k of['v1','v2','v3'])out.push(...V[+t.getAttribute(k)]);
       for(const c of ob.getElementsByTagNameNS('*','component'))walk(path(c,f),c.getAttribute('objectid'),[tm(c.getAttribute('transform')),...st],depth+1)};
     for(const i of docs[main].getElementsByTagNameNS('*','item'))walk(path(i,main),i.getAttribute('objectid'),[tm(i.getAttribute('transform'))],0);return new Float32Array(out)}
-  function measure(P){const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];let vol=0,area=0;for(let i=0;i<P.length;i++){const k=i%3;if(P[i]<a[k])a[k]=P[i];if(P[i]>b[k])b[k]=P[i]}
+  function measure(P,quick){const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];let vol=0,area=0;for(let i=0;i<P.length;i++){const k=i%3;if(P[i]<a[k])a[k]=P[i];if(P[i]>b[k])b[k]=P[i]}
     for(let i=0;i<P.length;i+=9){const x=P[i],y=P[i+1],z=P[i+2],ax=P[i+3],ay=P[i+4],az=P[i+5],bx=P[i+6],by=P[i+7],bz=P[i+8];vol+=(x*(ay*bz-az*by)-y*(ax*bz-az*bx)+z*(ax*by-ay*bx))/6;area+=Math.hypot((ay-y)*(bz-z)-(az-z)*(by-y),(az-z)*(bx-x)-(ax-x)*(bz-z),(ax-x)*(by-y)-(ay-y)*(bx-x))/2}
-    const n=P.length/9;let open=null;if(n<=250000){const s=1e4/Math.max(b[0]-a[0],b[1]-a[1],b[2]-a[2]),ids=new Map(),E=new Map(),id=i=>{const k=Math.round((P[i]-a[0])*s)+','+Math.round((P[i+1]-a[1])*s)+','+Math.round((P[i+2]-a[2])*s);let v=ids.get(k);if(v===undefined)ids.set(k,v=ids.size);return v};
+    const n=P.length/9;let open=null;if(!quick&&n<=250000){const s=1e4/Math.max(b[0]-a[0],b[1]-a[1],b[2]-a[2]),ids=new Map(),E=new Map(),id=i=>{const k=Math.round((P[i]-a[0])*s)+','+Math.round((P[i+1]-a[1])*s)+','+Math.round((P[i+2]-a[2])*s);let v=ids.get(k);if(v===undefined)ids.set(k,v=ids.size);return v};
       for(let i=0;i<P.length;i+=9){const t=[id(i),id(i+3),id(i+6)];if(t[0]===t[1]||t[1]===t[2]||t[0]===t[2])continue;for(let k=0;k<3;k++){const p=t[k],q=t[(k+1)%3],key=Math.min(p,q)*2097152+Math.max(p,q);E.set(key,(E.get(key)||0)+(p<q?1:-1))}}open=0;for(const v of E.values())if(v)open++}
     return{min:a,dim:b.map((v,k)=>v-a[k]),vol:Math.abs(vol),area,n,open}}
   // two 0.45 mm walls plus 15 % infill, PLA density 1.24

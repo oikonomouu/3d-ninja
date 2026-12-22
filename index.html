@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>3D Ninja</title>
-<meta name="claude:search" content="Prototype online shop for 3D prints, in Greek and English. Visitors browse printable models in live 3D, change colour, size and material, upload their own STL, 3MF, OBJ or STEP file, type a name and see it as a 3D keychain, or ask for a custom design, then go through a demo checkout. Black and electric green.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="3D εκτυπώσεις κατά παραγγελία: έτοιμα σχέδια, δικό σου αρχείο ή σχέδιο από την αρχή.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Sofia+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Sofia+Sans:wght@400;600;800&family=Comfortaa:wght@700&family=Mynerve&family=Alegreya:wght@800&display=swap">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -17,7 +16,7 @@
 <header>
   <a class="logo" href="#top" translate="no">3D Ninja</a>
   <nav aria-label="Μενού">
-    <a href="#catalog" data-t="nav1">Κατάλογος</a><a href="#upload" data-t="nav2">Το αρχείο σου</a><a href="#name" data-t="nav3">Όνομα σε 3D</a><a href="#design" data-t="nav4">Σχέδιο από εμάς</a><a href="#materials" data-t="nav5">Υλικά</a>
+    <a href="#catalog" data-t="nav1">Κατάλογος</a><a href="#make" data-t="nav3">Με το όνομά σου</a><a href="#upload" data-t="nav2">Το αρχείο σου</a><a href="#design" data-t="nav4">Σχέδιο από εμάς</a><a href="#materials" data-t="nav5">Υλικά</a>
   </nav>
   <div class="lang" role="group" aria-label="Γλώσσα / Language"><button data-lang="el" aria-pressed="true" aria-label="Ελληνικά">ΕΛ</button><button data-lang="en" aria-pressed="false" aria-label="English">EN</button></div>
   <button class="cartbtn" id="open-cart"><span data-t="cart">Καλάθι</span> <b id="cart-n">0</b></button>
@@ -28,7 +27,7 @@
   <div class="copy">
     <h1 data-t="h1">3D εκτυπώσεις κατά παραγγελία</h1>
     <p data-t="lead">Διάλεξε κάτι από τον κατάλογο, στείλε το δικό σου αρχείο ή πες μας τι χρειάζεσαι και το σχεδιάζουμε εμείς.</p>
-    <p class="row"><a class="btn dark" href="#catalog" data-t="cta1">Δες τα σχέδια</a><a class="btn line" href="#upload" data-t="cta2">Στείλε αρχείο</a></p>
+    <p class="row"><a class="btn dark" href="#catalog" data-t="cta1">Δες τα σχέδια</a><a class="btn line" href="#make" data-t="cta2">Βάλε το όνομά σου</a></p>
   </div>
   <div class="stage">
     <canvas id="hero" tabindex="0" role="img" aria-label="Τρισδιάστατη προτομή ninja. Σύρε ή πάτα τα βελάκια για να τη γυρίσεις."></canvas>
@@ -44,7 +43,29 @@
     <div class="paint"><span id="paint-l" data-t="paint">Δες τα όλα σε</span><div class="sw" id="paint" role="group" aria-labelledby="paint-l"></div></div>
   </div>
   <p class="catline" id="catline" aria-live="polite"></p>
-  <div class="grid" id="grid"></div>
+  <div id="grid"></div>
+</section>
+
+<section id="make">
+  <div class="head"><h2 data-t="mk-h">Βάλε το όνομά σου ή το QR σου</h2><p data-t="mk-p">Διάλεξε αντικείμενο, γράψε και δες το να φτιάχνεται εκείνη τη στιγμή.</p></div>
+  <div class="chips big" id="mk-kind" role="group" aria-label="Αντικείμενο"></div>
+  <div class="two flip">
+    <div class="bed plain"><canvas id="mkv" tabindex="0" role="img" aria-label="Το αντικείμενό σου σε 3D"></canvas><p id="mk-empty" hidden></p></div>
+    <form id="mkform" novalidate>
+      <fieldset><legend data-t="mk-s">Σχέδιο</legend><div class="chips" id="mk-style"></div><p class="hint" id="mk-hint"></p></fieldset>
+      <div id="mk-qr" class="sub">
+        <div class="chips" id="mk-type" role="group" aria-label="Τύπος QR"></div>
+        <div class="f" data-for="link"><label for="mk-url" data-t="mk-url">Το link σου</label><input id="mk-url" name="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="300" placeholder="menu.to-kafe-mou.gr…"></div>
+        <div class="f" data-for="wifi"><label for="mk-ssid" data-t="mk-ssid">Όνομα δικτύου</label><input id="mk-ssid" autocomplete="off" spellcheck="false" maxlength="32"></div>
+        <div class="f" data-for="wifi"><label for="mk-pass" data-t="mk-pass">Κωδικός για πελάτες</label><input id="mk-pass" autocomplete="off" spellcheck="false" maxlength="63"></div>
+      </div>
+      <div class="f" id="mk-wordbox"><label for="mk-word" id="mk-wordl"></label><input id="mk-word" name="word" maxlength="18" autocomplete="off" spellcheck="false"><div class="chips" id="mk-pre"></div></div>
+      <div class="cols" id="mk-look"><fieldset><legend data-t="mk-f">Γράμματα</legend><div class="chips" id="mk-font"></div></fieldset><fieldset><legend data-t="mk-i">Σύμβολο</legend><div class="chips" id="mk-icon"></div></fieldset></div>
+      <div class="cols"><div><span class="lab" id="nc1" data-t="mk-c1">Χρώμα σχεδίου</span><div class="sw" id="nsw1" role="group" aria-labelledby="nc1"></div></div><div><span class="lab" id="nc2" data-t="mk-c2">Χρώμα βάσης</span><div class="sw" id="nsw2" role="group" aria-labelledby="nc2"></div></div></div>
+      <div id="mk-warn" class="warn" role="status" hidden></div>
+      <p class="buy"><strong id="nm-price"></strong><span id="nm-dim"></span><button class="btn go" data-t="add">Βάλε στο καλάθι</button></p>
+    </form>
+  </div>
 </section>
 
 <section id="upload" class="green">
@@ -57,22 +78,6 @@
       <div id="up-info" hidden aria-live="polite"></div>
     </div>
     <div class="bed"><canvas id="upv" tabindex="0" role="img" aria-label="Προβολή του αρχείου σου"></canvas><p id="bed-t" data-t="bed">Άφησε εδώ το αρχείο σου</p></div>
-  </div>
-</section>
-
-<section id="name">
-  <div class="two flip">
-    <div class="bed plain"><canvas id="namev" tabindex="0" role="img" aria-label="Το όνομα σε 3D"></canvas></div>
-    <div>
-      <h2 data-t="nm-h">Γράψε ένα όνομα και γίνεται αντικείμενο</h2>
-      <p data-t="nm-p">Το σχέδιο φτιάχνεται όσο πληκτρολογείς, σε ελληνικά ή αγγλικά, με δύο χρώματα.</p>
-      <form id="nameform">
-        <label for="nm" data-t="nm-l">Όνομα ή λέξη, έως 12 γράμματα</label><input id="nm" name="word" maxlength="12" autocomplete="off" spellcheck="false" value="Νίντζα">
-        <fieldset><legend data-t="nm-k">Τι να γίνει;</legend><div class="chips"><label><input type="radio" name="kind" value="key" checked><span data-t="nm-k1">Μπρελόκ</span></label><label><input type="radio" name="kind" value="sign"><span data-t="nm-k2">Πινακίδα γραφείου</span></label></div></fieldset>
-        <div class="cols"><div><span class="lab" id="nc1" data-t="nm-c1">Γράμματα</span><div class="sw" id="nsw1" role="group" aria-labelledby="nc1"></div></div><div><span class="lab" id="nc2" data-t="nm-c2">Βάση</span><div class="sw" id="nsw2" role="group" aria-labelledby="nc2"></div></div></div>
-        <p class="buy"><strong id="nm-price"></strong><span id="nm-dim"></span><button class="btn go" data-t="add">Βάλε στο καλάθι</button></p>
-      </form>
-    </div>
   </div>
 </section>
 
@@ -140,7 +145,8 @@
 <div id="toast" role="status"></div>
 
 <script src="libs/three.min.js"></script>
+<script src="libs/qrcode.js"></script>
 <script src="libs/gsap.min.js"></script>
 <script src="libs/ScrollTrigger.min.js"></script>
-<script src="js/text.js"></script><script src="js/data.js"></script><script src="js/catalog.js"></script><script src="js/viewer.js"></script><script src="js/files.js"></script><script src="js/lettering.js"></script><script src="js/app.js"></script>
+<script src="js/text.js"></script><script src="js/data.js"></script><script src="js/catalog.js"></script><script src="js/viewer.js"></script><script src="js/files.js"></script><script src="js/workshop.js"></script><script src="js/app.js"></script>
 </body></html>

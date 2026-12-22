@@ -39,7 +39,7 @@ const View = (()=>{
     g.addGroup(0,d.split,0);if(I.length>d.split)g.addGroup(d.split,I.length-d.split,1);return g;
   }
   const load = id => {if(!cache.has(id))cache.set(id,fetch(`models/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(decode).catch(e=>{cache.delete(id);throw e}));return cache.get(id)};
-  const FLAT = new Set(['shuriken','oni','snowflake','bone','spinner','cutter']);
+  const FLAT = new Set(['shuriken','oni','snowflake','bone','spinner','cutter','cstar','cheart','cbunny','cdino','ctree','chouse','canes','fish','leash','coaster']);
 
   class V{
     constructor(cv,o={}){Object.assign(this,{cv,yaw:0,pitch:.26,zoom:1,cut:1,hot:0,wire:0,a:COLORS[0][0],b:COLORS[2][0],flat:false,shade:.5,vy:0,fit:1},o);this.home=this.yaw;this.ctx=cv.getContext('2d');this.grp=new THREE.Group();this.tilt=new THREE.Group();this.grp.add(this.tilt);
