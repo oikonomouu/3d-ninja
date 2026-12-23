@@ -16,7 +16,7 @@
 <header>
   <a class="logo" href="#top" translate="no">3D Ninja</a>
   <nav aria-label="Μενού">
-    <a href="#catalog" data-t="nav1">Κατάλογος</a><a href="#make" data-t="nav3">Με το όνομά σου</a><a href="#upload" data-t="nav2">Το αρχείο σου</a><a href="#design" data-t="nav4">Σχέδιο από εμάς</a><a href="#materials" data-t="nav5">Υλικά</a>
+    <a href="#catalog" data-t="nav1">Κατάλογος</a><a href="#gifts" data-t="nav6">Δώρα</a><a href="#make" data-t="nav3">Με το όνομά σου</a><a href="#upload" data-t="nav2">Το αρχείο σου</a><a href="#design" data-t="nav4">Σχέδιο από εμάς</a><a href="#materials" data-t="nav5">Υλικά</a>
   </nav>
   <div class="lang" role="group" aria-label="Γλώσσα / Language"><button data-lang="el" aria-pressed="true" aria-label="Ελληνικά">ΕΛ</button><button data-lang="en" aria-pressed="false" aria-label="English">EN</button></div>
   <button class="cartbtn" id="open-cart"><span data-t="cart">Καλάθι</span> <b id="cart-n">0</b></button>
@@ -37,7 +37,7 @@
 
 <section id="catalog">
   <div class="head"><h2 data-t="cat-h">Κατάλογος</h2>
-    <p data-t="cat-p">Όλα γυρίζουν: σύρε οποιοδήποτε μοντέλο με το δάχτυλο ή το ποντίκι. Πάτησέ το για μέγεθος, υλικό και χρώμα. Οι τιμές είναι δείγμα.</p></div>
+    <p data-t="cat-p">Πάτησε ένα σχέδιο για να το γυρίσεις σε 3D και να διαλέξεις μέγεθος, υλικό και χρώμα. Οι εικόνες είναι φωτορεαλιστικές απεικονίσεις και οι τιμές δείγμα.</p></div>
   <div class="tools">
     <div class="chips" id="cats" role="group" aria-label="Κατηγορίες"></div>
     <div class="paint"><span id="paint-l" data-t="paint">Δες τα όλα σε</span><div class="sw" id="paint" role="group" aria-labelledby="paint-l"></div></div>
@@ -46,8 +46,14 @@
   <div id="grid"></div>
 </section>
 
+<section id="gifts">
+  <div class="head"><h2 data-t="gf-h">Βρες το δώρο</h2><p data-t="gf-p">Διάλεξε για ποιον είναι ή για ποια στιγμή.</p></div>
+  <div class="gf"><div><span class="lab" id="gf-wl"></span><div class="chips" id="gf-who" role="group" aria-labelledby="gf-wl"></div></div><div><span class="lab" id="gf-ol"></span><div class="chips" id="gf-when" role="group" aria-labelledby="gf-ol"></div></div></div>
+  <div class="gifts" id="gf-out" aria-live="polite"></div>
+</section>
+
 <section id="make">
-  <div class="head"><h2 data-t="mk-h">Βάλε το όνομά σου ή το QR σου</h2><p data-t="mk-p">Διάλεξε αντικείμενο, γράψε και δες το να φτιάχνεται εκείνη τη στιγμή.</p></div>
+  <div class="head"><h2 data-t="mk-h">Βάλε όνομα, φωτογραφία ή QR</h2><p data-t="mk-p">Διάλεξε αντικείμενο, γράψε και δες το να φτιάχνεται εκείνη τη στιγμή.</p></div>
   <div class="chips big" id="mk-kind" role="group" aria-label="Αντικείμενο"></div>
   <div class="two flip">
     <div class="bed plain"><canvas id="mkv" tabindex="0" role="img" aria-label="Το αντικείμενό σου σε 3D"></canvas><p id="mk-empty" hidden></p></div>
@@ -59,10 +65,14 @@
         <div class="f" data-for="wifi"><label for="mk-ssid" data-t="mk-ssid">Όνομα δικτύου</label><input id="mk-ssid" autocomplete="off" spellcheck="false" maxlength="32"></div>
         <div class="f" data-for="wifi"><label for="mk-pass" data-t="mk-pass">Κωδικός για πελάτες</label><input id="mk-pass" autocomplete="off" spellcheck="false" maxlength="63"></div>
       </div>
+      <div id="mk-ph" class="sub"><div class="f"><label for="mk-file" data-t="mk-file">Η φωτογραφία σου</label><input type="file" id="mk-file" accept="image/*"><p class="hint" data-t="mk-filep">JPG ή PNG. Μένει στον browser σου.</p></div>
+        <label class="chk"><input type="checkbox" id="mk-lit" checked><span data-t="mk-lit">Φως από πίσω</span></label></div>
       <div class="f" id="mk-wordbox"><label for="mk-word" id="mk-wordl"></label><input id="mk-word" name="word" maxlength="18" autocomplete="off" spellcheck="false"><div class="chips" id="mk-pre"></div></div>
+      <div class="f" id="mk-l2box"><label for="mk-l2" id="mk-l2l"></label><input id="mk-l2" maxlength="12" autocomplete="off" spellcheck="false"></div>
       <div class="cols" id="mk-look"><fieldset><legend data-t="mk-f">Γράμματα</legend><div class="chips" id="mk-font"></div></fieldset><fieldset><legend data-t="mk-i">Σύμβολο</legend><div class="chips" id="mk-icon"></div></fieldset></div>
-      <div class="cols"><div><span class="lab" id="nc1" data-t="mk-c1">Χρώμα σχεδίου</span><div class="sw" id="nsw1" role="group" aria-labelledby="nc1"></div></div><div><span class="lab" id="nc2" data-t="mk-c2">Χρώμα βάσης</span><div class="sw" id="nsw2" role="group" aria-labelledby="nc2"></div></div></div>
+      <div class="cols" id="mk-cols"><div><span class="lab" id="nc1" data-t="mk-c1">Χρώμα σχεδίου</span><div class="sw" id="nsw1" role="group" aria-labelledby="nc1"></div></div><div><span class="lab" id="nc2" data-t="mk-c2">Χρώμα βάσης</span><div class="sw" id="nsw2" role="group" aria-labelledby="nc2"></div></div></div>
       <div id="mk-warn" class="warn" role="status" hidden></div>
+      <div class="f qn"><label for="mk-n" data-t="mk-n">Τεμάχια</label><input id="mk-n" type="number" inputmode="numeric" min="1" max="500" value="1"><p class="hint" id="mk-tier"></p></div>
       <p class="buy"><strong id="nm-price"></strong><span id="nm-dim"></span><button class="btn go" data-t="add">Βάλε στο καλάθι</button></p>
     </form>
   </div>
@@ -139,7 +149,7 @@
     <div><label for="p-size"><span data-t="size">Μέγεθος</span> <output id="p-size-o"></output></label><input type="range" id="p-size" min="50" max="200" step="5" value="100"></div>
     <p class="facts" id="p-facts"></p>
     <p class="buy"><strong id="p-price"></strong><button class="btn go" data-t="add">Βάλε στο καλάθι</button></p></form>
-</div></dialog>
+</div><section id="p-more"></section></dialog>
 
 <dialog id="cart" class="drawer" aria-labelledby="cart-h"><button class="x" data-close aria-label="Κλείσιμο">×</button><h2 id="cart-h" data-t="cart">Καλάθι</h2><div id="cart-b"></div></dialog>
 <div id="toast" role="status"></div>

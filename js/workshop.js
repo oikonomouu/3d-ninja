@@ -41,14 +41,21 @@ const Workshop = (()=>{
   const tagShapes={
     tag:{b:[-34,-14,34,14],t:[48,15,5,0],hole:[-27,0],p:g=>path(g,rr(66,24,7)),r:rr(66,24,7)},
     plate:{b:[-40,-12,40,12],t:[62,13,4,0],hole:[-34.2,0],p:g=>path(g,rr(78,20,3)),r:rr(78,20,3)},
-    round:{b:[-24,-24,24,32],t:[33,17,0,-1],hole:[0,25.4],p:g=>{dot(g,0,0,22);dot(g,0,24.5,5.6)},r:ngon(72,22)},
-    heart:{b:[-28,-28,28,32],t:[34,14,0,4],hole:[0,24.5],p:g=>{g.save();g.scale(51,51);heart(g);g.restore();g.fillRect(-4,10,8,12);dot(g,0,24,5.6)}},
+    round:{b:[-24,-24,24,32],t:[33,17,0,-1],hole:[0,25.4],p:g=>{dot(g,0,0,22);dot(g,0,24.5,5.6)},r:ngon(72,22),t1:[34,14,0,3.5],t2:[22,7,0,-9.5]},
+    heart:{b:[-28,-28,28,32],t:[34,14,0,4],t1:[35,13,0,7],t2:[20,6,0,-5.5],hole:[0,24.5],p:g=>{g.save();g.scale(51,51);heart(g);g.restore();g.fillRect(-4,10,8,12);dot(g,0,24,5.6)}},
     bone:{b:[-36,-18,36,18],t:[38,12,0,0],hole:[-26.5,7],p:g=>{g.fillRect(-26,-8.5,52,17);for(const a of[-26,26])for(const b of[-7,7])dot(g,a,b,8.6)}},
     house:{b:[-24,-22,24,32],t:[33,15,0,-6],hole:[0,18.5],p:g=>{g.lineWidth=3;const P=[[-19,-18],[19,-18],[19,5],[0,24],[-19,5]];path(g,P);g.beginPath();P.forEach(p=>g.lineTo(...p));g.closePath();g.stroke()}}};
+  Object.assign(tagShapes,{
+    pom:{b:[-26,-27,26,37],t1:[33,13,0,-1],t2:[20,7,0,-12.5],hole:[0,30],p:g=>{dot(g,0,-3,21);path(g,[[-7,14],[-11,27],[-4.5,21.5],[0,28],[4.5,21.5],[11,27],[7,14]]);dot(g,0,30,5)}},
+    xball:{b:[-27,-28,27,37],t1:[36,14,0,0],t2:[22,7,0,-12.5],hole:[0,29],p:g=>{dot(g,0,-3,23);g.fillRect(-6,17,12,7.5);dot(g,0,28.5,5.4)},r:Array.from({length:72},(_,i)=>[23*Math.cos(i*PI/36),23*Math.sin(i*PI/36)-3])},
+    xtree:{b:[-33,-36,33,40],t1:[38,11,0,-19],t2:[17,6.5,0,-6],hole:[0,32.5],p:g=>{g.lineWidth=2;for(const[a,b,c]of[[32,15,9],[20,23,-8],[5,30,-27]]){g.beginPath();g.moveTo(0,a);g.lineTo(b,c);g.lineTo(-b,c);g.closePath();g.fill();g.stroke()}g.fillRect(-5,-34,10,9);dot(g,0,32,5.2)}},
+    xstar:{b:[-36,-34,36,40],t1:[31,11,0,1],t2:[18,6.5,0,-9.5],hole:[0,31],p:g=>{g.lineWidth=5;g.beginPath();for(let i=0;i<10;i++){const a=PI/2+i*PI/5,r=i%2?16.5:30;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();g.stroke();dot(g,0,31,5.2)}},
+    cross:{b:[-29,-35,29,40],t1:[45,11.5,0,9],t2:[15.5,6,0,-6.5],hole:[0,31],p:g=>{path(g,rr(20,58,4,0,-1));path(g,rr(52,18,4,0,9));dot(g,0,30,5.4)}},
+    bear:{b:[-30,-26,30,34],t1:[32,11,0,-2.5],t2:[20,6,0,-13],hole:[0,25],p:g=>{dot(g,0,-2,22.5,20.5);dot(g,-16.5,15,8.5);dot(g,16.5,15,8.5);dot(g,0,24,5.6);g.fillRect(-5,15,10,8)},x:g=>{for(const s of[-1,1]){dot(g,s*7.5,8,1.9);dot(g,s*16.5,15.2,4.2)}}}});
   function key(o){const S=tagShapes[o.style],B=3;let top,base;
     if(!S){const n=[...o.word].length,w=Math.min(74,14+n*8.5),box=[-w/2-16,-18,w/2+8,18],one=(g,s)=>fit(g,o.word,o.font,w,17,0,0,o.icon,s);let m;top=trace(box,g=>{m=one(g,0)});
       base=trace(box,g=>{one(g,5.2);if(m.ic){g.save();g.translate(m.ic[0],m.ic[1]);dot(g,0,0,m.ic[2]*.62);g.restore()}g.fillRect(m.x0-3,-2.4,m.w+3,4.8);dot(g,m.x0-6,0,4.6);erase(g,()=>dot(g,m.x0-6.3,0,2.1))})}
-    else{const t=S.t;top=trace(S.b,g=>{fit(g,o.word,o.font,t[0],t[1],t[2],t[3],o.icon);if(S.r)ring(g,S.r,1.3)});base=trace(S.b,g=>{S.p(g);erase(g,()=>dot(g,...S.hole,2.2))})}
+    else{const two=o.line2&&S.t2,t=o.kind==='key'?S.t:two?S.t1:S.t||S.t1;top=trace(S.b,g=>{fit(g,o.word,o.font,t[0],t[1],t[2],t[3],o.icon);if(two)fit(g,o.line2,o.font,...S.t2,'none');S.x?.(g);if(S.r)ring(g,S.r,1.3)});base=trace(S.b,g=>{S.p(g);erase(g,()=>dot(g,...S.hole,2.2))})}
     return[[1,solid(base,0,B)],[0,solid(top,B-.2,B+1.4)]]}
   const front=(g,y,z,rx=PI/2)=>g&&g.rotateX(rx).translate(0,y,z); // face drawn in XY, now looking towards -Y
   function sign(o){const n=[...o.word].length,w=Math.min(190,40+n*17),box=[-w/2-10,-30,w/2+10,34];let m;const top=trace(box,g=>{m=fit(g,o.word,o.font,w,46,0,4,o.icon)});const top_=o.word?m.by:m.low,y=Math.min(m.low,top_)-6;const base=trace(box,g=>{fit(g,o.word,o.font,w,46,0,4,o.icon,1.8);g.fillRect(m.x0-4,y,m.w+8,top_-y+1.5)});return[[1,solid(base,0,12)],[0,solid(top,11.8,16)]]}
@@ -86,12 +93,22 @@ const Workshop = (()=>{
     const yb=H/2*Math.sin(-a),sl=z=>-yb+(z-4)*Math.tan(-a),F=[[-yb-22,0],[-yb+34,0],[-yb+34,5],[sl(16)+8,16],[sl(16)+4.4,16],[sl(4)+4.4,4],[sl(4)-.2,4],[sl(12)-.2,12],[-yb-6,12],[-yb-22,5]];
     parts.push([1,poly(F,-W/2-3,W/2+3).applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)))]);return Object.assign(out,{parts})}
 
-  const FLAT={key:1,sign:1};
-  function build(o){o={...o,word:(o.word||'').trim()};if(!o.word&&o.icon==='none'&&o.kind!=='qr')o.word='3D';const r=o.kind==='qr'?qr(o):{parts:{key,sign,cards,pen}[o.kind](o),flat:FLAT[o.kind]};if(!r)return null;
+  // photo relief: thin where the picture is light, thick where it is dark, so a lamp behind it draws the picture
+  function photo(o){const im=o.img;if(!im)return null;const W0=o.style==='curve'?150:110,W=im.w>=im.h?W0:W0*im.w/im.h,H=W*im.h/im.w,F=3,nx=im.w-1,ny=im.h-1,R=W/(PI*.78),T=(i,j)=>i<0||j<0||i>nx||j>ny?3.4:.8+(1-im.d[j*im.w+i])*2.3;
+    const at=(x,z,y)=>{if(o.style!=='curve')return[x,-y,z];const a=x/R,r=R+y;return[r*Math.sin(a),R-r*Math.cos(a),z]},P=[],C=[],lit=t=>{const v=Math.exp(-(t-.8)*.95);return[1.0*v,.80*v**1.12,.52*v**1.3]};
+    const v=(i,j)=>{const x=i<0?-W/2-F:i>nx?W/2+F:-W/2+i/nx*W,z=j<0?H+2*F:j>ny?0:H+F-j/ny*H,t=T(i,j);return[at(x,z,t),lit(t),at(x,z,0)]};
+    const q=(a,b,c,d,ca,cb,cc,cd)=>{P.push(...a,...b,...c,...a,...c,...d);C.push(...ca,...cb,...cc,...ca,...cc,...cd)};let row=[];for(let i=-1;i<=nx+1;i++)row.push(v(i,-1));
+    for(let j=0;j<=ny+1;j++){const nxt=[];for(let i=-1;i<=nx+1;i++)nxt.push(v(i,j));for(let i=0;i<nxt.length-1;i++){const a=row[i],b=row[i+1],c=nxt[i+1],d=nxt[i];q(d[0],c[0],b[0],a[0],d[1],c[1],b[1],a[1]);q(a[2],b[2],c[2],d[2],a[1],b[1],c[1],d[1])}
+      for(const[a,b]of[[row[0],nxt[0]],[nxt[nxt.length-1],row[row.length-1]]])q(a[2],b[2],b[0],a[0],a[1],b[1],b[1],a[1]);if(j===0)for(let i=0;i<row.length-1;i++)q(row[i][0],row[i+1][0],row[i+1][2],row[i][2],row[i][1],row[i+1][1],row[i+1][1],row[i][1]);if(j===ny+1)for(let i=0;i<nxt.length-1;i++)q(nxt[i][2],nxt[i+1][2],nxt[i+1][0],nxt[i][0],nxt[i][1],nxt[i+1][1],nxt[i+1][1],nxt[i][1]);row=nxt}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(C),3));g.computeVertexNormals();
+    const parts=[[0,g]];if(o.style!=='curve')parts.push([0,poly(rr(W*.7,34,5,0,4),0,3.2)]);return{parts,glow:true}}
+
+  const FLAT={key:1,sign:1,charm:1,event:1};
+  function build(o){o={...o,word:(o.word||'').trim()};if(!o.word&&o.icon==='none'&&o.kind!=='qr'&&o.kind!=='photo')o.word='3D';const r=o.kind==='qr'?qr(o):o.kind==='photo'?photo(o):{parts:{key,sign,cards,pen,charm:key,event:key}[o.kind](o),flat:FLAT[o.kind]};if(!r)return null;
     const parts=r.parts.filter(p=>p[1]).sort((a,b)=>a[0]-b[0]).map(([k,g])=>[k,g.index?g.toNonIndexed():g]);let n=0,na=0;for(const[k,g]of parts){n+=g.attributes.position.count;if(!k)na+=g.attributes.position.count}
-    const raw=new Float32Array(n*3),nr=new Float32Array(n*3);let i=0;for(const[,g]of parts){raw.set(g.attributes.position.array,i);nr.set(g.attributes.normal.array,i);i+=g.attributes.position.array.length;g.dispose()}
+    const raw=new Float32Array(n*3),nr=new Float32Array(n*3);const col=r.glow?new Float32Array(n*3).fill(.02):null;let i=0;for(const[,g]of parts){if(col&&g.attributes.color)col.set(g.attributes.color.array,i);raw.set(g.attributes.position.array,i);nr.set(g.attributes.normal.array,i);i+=g.attributes.position.array.length;g.dispose()}
     const m=Files.measure(raw,true),P=new Float32Array(n*3),N=new Float32Array(n*3);for(let i=0;i<raw.length;i+=3){P[i]=raw[i]-m.min[0]-m.dim[0]/2;P[i+1]=raw[i+2]-m.min[2];P[i+2]=-(raw[i+1]-m.min[1]-m.dim[1]/2);N[i]=nr[i];N[i+1]=nr[i+2];N[i+2]=-nr[i+1]}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));if(na)g.addGroup(0,na,0);if(n>na)g.addGroup(na,n-na,1);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));if(col)g.setAttribute('color',new THREE.BufferAttribute(col,3));if(na)g.addGroup(0,na,0);if(n>na)g.addGroup(na,n-na,1);
     return{g,m,raw,flat:!!r.flat||o.style==='stamp',mod:r.mod,text:r.text}}
   // width : height contrast of two colours, 1 to 21
   const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
