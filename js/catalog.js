@@ -6,7 +6,7 @@ const MATERIALS = {
   TPU:{k:1.4,deg:0,for:['flex'],el:'Λάστιχα, θήκες, αντικραδασμικά. Λυγίζει, τυπώνεται πιο αργά.',en:'Bumpers, cases, dampers. Bends, prints slower.'}
 };
 const CATS = [
-  ['home','Σπίτι','Home','Γλάστρες, βάζα, φωτιστικά και γλυπτά.','Planters, vases, lamps and sculpture.'],
+  ['home','Σπίτι','Home','Γλάστρες, βάζα, μπολ και γλυπτά.','Planters, vases, bowls and sculpture.'],
   ['cookie','Κουπ πατ','Cookie cutters','Λεπτή κόψη, φαρδύ χείλος. Φτιάχνουμε και το δικό σου σχήμα.','Thin edge, wide rim. We also make your own shape.'],
   ['xmas','Χριστούγεννα','Christmas','Στολίδια για το δέντρο και το τραπέζι.','Ornaments for the tree and the table.'],
   ['biz','Για καφέ και μαγαζιά','For cafés and shops','Μικρά πράγματα που λείπουν από τον πάγκο.','Small things missing from the counter.'],
@@ -37,15 +37,14 @@ const PRESETS = {
 };
 // id, Greek, English, what fits (catalogue ids and ready ideas)
 const GIFTS = {
-  who:[['kid','Παιδί','A child',['pname','stego','octopus','car','cdino','rocket']],['teach','Δασκάλα ή δάσκαλο','A teacher',['pteach','pcard','owl','phone','cable']],['love','Το ταίρι μου','My partner',['pcouple','heart','moon','vase','photo']],['parents','Γονείς και παππούδες','Parents and grandparents',['photo','pluck','planter','bowl','cycladic']],['god','Νονούς','Godparents',['pbaby','pcross','photo','vase']],['gamer','Gamer','A gamer',['pgamer','controller','tower','dice','headphone']],['pet','Όποιον έχει σκύλο ή γάτα','A pet owner',['pdog','leash','feeder','fish','cat']],['work','Συνεργάτες','Colleagues',['pcard','pcar','phone','hexbox']]],
-  when:[['xmas','Χριστούγεννα και γούρι 2027','Christmas and 2027 charms',['pluck','pball','ptree','tree','bauble','deer']],['wed','Γάμο','A wedding',['pcouple','heart','photo','candle']],['bapt','Βάπτιση','A christening',['pbaby','pcross','pname']],['bday','Γενέθλια','A birthday',['pname','photo','spinner','ninja','cstar']],['house','Νέο σπίτι','A new home',['planter','vase','bowl','moon','hook']],['open','Εγκαίνια μαγαζιού','A shop opening',['pmenu','pwall','sachet','table','coaster']]]
+  who:[['kid','Παιδί','A child',['pname','stego','octopus','car','cdino','rocket']],['teach','Δασκάλα ή δάσκαλο','A teacher',['pteach','pcard','owl','phone','cable']],['love','Το ταίρι μου','My partner',['pcouple','heart','vase','planter','owl']],['parents','Γονείς και παππούδες','Parents and grandparents',['pluck','planter','bowl','vase','cycladic']],['god','Νονούς','Godparents',['pbaby','pcross','heart','vase']],['gamer','Gamer','A gamer',['pgamer','controller','tower','dice','headphone']],['pet','Όποιον έχει σκύλο ή γάτα','A pet owner',['pdog','leash','feeder','fish','cat']],['work','Συνεργάτες','Colleagues',['pcard','pcar','phone','hexbox']]],
+  when:[['xmas','Χριστούγεννα και γούρι 2027','Christmas and 2027 charms',['pluck','pball','ptree','tree','bauble','deer']],['wed','Γάμο','A wedding',['pcouple','heart','vase','bowl']],['bapt','Βάπτιση','A christening',['pbaby','pcross','pname']],['bday','Γενέθλια','A birthday',['pname','pcar','spinner','ninja','cstar']],['house','Νέο σπίτι','A new home',['planter','vase','bowl','gyroid','hook']],['open','Εγκαίνια μαγαζιού','A shop opening',['pmenu','pwall','sachet','table','coaster']]]
 };
 const ITEMS = [
   ['ninja','fig','Προτομή ninja','Ninja bust','Κουκούλα, κορδέλα και σπαθί στην πλάτη.','Hood, headband and a sword on the back.',0,2,'PLA',-.5],
   ['vase','home','Στριφτό βάζο','Twisted vase','Εννέα πτυχές που στρίβουν ως το χείλος. Για αποξηραμένα.','Nine folds twisting up to the rim. For dried flowers.',2,2,'PLA',0],
   ['tower','game','Πύργος ζαριών','Dice tower','Ρίχνεις από πάνω, τα ζάρια βγαίνουν στον δίσκο.','Drop dice in the top, they roll out into the tray.',3,3,'PLA',-.6],
   ['stego','toy','Στεγόσαυρος','Stegosaurus','Στέκεται στα τέσσερα, με πλάκες σε δεύτερο χρώμα.','Stands on four legs, with plates in a second colour.',0,5,'PLA',-.5],
-  ['moon','home','Φωτιστικό φεγγάρι','Moon lamp','Κούφια σφαίρα με κρατήρες. Το λαμπάκι δεν περιλαμβάνεται.','Hollow sphere with craters. The light is not included.',2,1,'PLA',-.3],
   ['phone','desk','Βάση κινητού','Phone stand','Με άνοιγμα για το καλώδιο φόρτισης.','With an opening for the charging cable.',1,1,'PETG',-.6],
   ['oni','fig','Μάσκα Oni','Oni mask','Διακοσμητική, για τον τοίχο. Κέρατα και δόντια σε δεύτερο χρώμα.','Decorative, for the wall. Horns and teeth in a second colour.',4,2,'PLA',-.45],
   ['tree','xmas','Στριφτό δεντράκι','Spiral tree','Χριστουγεννιάτικο, με αστέρι στην κορυφή.','For Christmas, with a star on top.',0,6,'PLA',0],
@@ -90,6 +89,5 @@ const ITEMS = [
   ['feeder','pet','Μπολ αργού φαγητού','Slow feeder bowl','Σπείρες που κάνουν τον σκύλο να τρώει πιο αργά.','Spirals that slow a fast eater down.',7,7,'PETG',.2],
   ['fish','pet','Ταυτότητα γάτας','Cat tag','Ψαράκι, 5 εκατοστά. Το όνομα μπαίνει στο αίτημα.','A fish, 5 cm. Add the name in your request.',7,2,'PETG',-.35],
   ['leash','pet','Κρεμάστρα για λουρί','Leash hook','Με σκυλάκι σε δεύτερο χρώμα, δύο βίδες.','With a dog in a second colour, two screws.',3,2,'PETG',-.45],
-  ['bowl','home','Μπολ με πτυχώσεις','Fluted bowl','Για κλειδιά και μικροπράγματα.','For keys and small things.',5,5,'PLA',0],
-  ['candle','home','Κηροπήγιο','Tea light holder','Μόνο για λαμπάκι LED, όχι για φλόγα.','For LED tea lights only, never a flame.',2,2,'PLA',.2]
+  ['bowl','home','Μπολ με πτυχώσεις','Fluted bowl','Για κλειδιά και μικροπράγματα.','For keys and small things.',5,5,'PLA',0]
 ].map(([id,cat,el,en,del,den,c1,c2,mat,yaw])=>({id,cat,name:{el,en},text:{el:del,en:den},c1,c2,mat,yaw}));

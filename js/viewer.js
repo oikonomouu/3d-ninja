@@ -20,11 +20,10 @@ diffuseColor.rgb*=(.95+.09*rnd)*(1.-.3*dip);}`)
       .replace('#include <opaque_fragment>',`if(!gl_FrontFacing&&cut<9e5){vec3 d=vL-cam;float t=(cut-cam.y)/d.y;vec2 g=(cam+d*t).xz/(layer*7.);g=abs(fract(vec2(g.x+g.y,g.x-g.y)*.7)-.5);outgoingLight=mix(diffuse*.10,diffuse*.75+.02,smoothstep(.34,.44,max(g.x,g.y)));}
 outgoingLight=mix(outgoingLight,vec3(1.,.9,.7),hot*smoothstep(layer*5.,0.,cut-vL.y)*.7);
 #include <opaque_fragment>`)};return m};
-  let mats, glowM, wireM, shadow, nozzle, key;
+  let mats, wireM, shadow, nozzle, key;
   try{
     R = new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});R.setPixelRatio(1);R.setClearColor(0,0);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.autoClear=true;
     S = new THREE.Scene();C = new THREE.PerspectiveCamera(24,1,1,1e4);U.a.value=new THREE.Color();U.b.value=new THREE.Color();mats=[mk('a'),mk('b')];
-    glowM = new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide});
     wireM = new THREE.MeshBasicMaterial({color:0x1bff3f,wireframe:true,transparent:true,toneMapped:false});
     shadow = new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{o:{value:.4}},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float o;void main(){float d=length(u);gl_FragColor=vec4(0.,0.,0.,o*pow(max(1.-d,0.),1.6));}'}));
     nozzle = new THREE.Group();const m=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),d=new THREE.MeshBasicMaterial({color:0x000000});
@@ -76,7 +75,7 @@ outgoingLight=mix(outgoingLight,vec3(1.,.9,.7),hot*smoothstep(layer*5.,0.,cut-vL
       const need=Math.max((this.H*.56+this.wide*.16)/t,this.wide*.54/t/asp)+this.wide*.3;const d=need/this.zoom/this.fit;C.aspect=asp;C.near=d/50;C.far=d*6;C.position.set(0,Math.sin(this.pitch)*d,Math.cos(this.pitch)*d);C.lookAt(0,0,0);C.updateProjectionMatrix();C.updateMatrixWorld();this.grp.updateMatrixWorld(true);
       paint(U.a.value,this.a);paint(U.b.value,this.b);U.cut.value=this.cut>=1?1e6:this.minY+this.h*this.cut;U.layer.value=Math.max(this.rad/330,(this.flat?.6:3.6)*2*d*t/h);U.hot.value=this.hot;U.soft.value=this.soft??1;
       U.cam.value.copy(C.position).applyMatrix4(new THREE.Matrix4().copy(this.mesh.matrixWorld).invert());
-      {const r=this.rad,k=key.shadow.camera;key.position.set(-r*1.5,r*2,r*1.7);k.left=k.bottom=-r*1.1;k.right=k.top=r*1.1;k.near=r*.5;k.far=r*5;k.updateProjectionMatrix();key.shadow.normalBias=r/90}this.mesh.material=this.glow&&this.geo.attributes.color?glowM:this.geo.groups.length?mats:mats[0];this.wm.visible=this.wire>0;this.mesh.visible=this.wire<1;wireM.opacity=this.wire*.75;
+      {const r=this.rad,k=key.shadow.camera;key.position.set(-r*1.5,r*2,r*1.7);k.left=k.bottom=-r*1.1;k.right=k.top=r*1.1;k.near=r*.5;k.far=r*5;k.updateProjectionMatrix();key.shadow.normalBias=r/90}this.wm.visible=this.wire>0;this.mesh.visible=this.wire<1;wireM.opacity=this.wire*.75;
       shadow.visible=!this.flat&&this.pitch>0;shadow.position.y=-this.H/2-.2;shadow.scale.set(this.size.x*1.5,1,this.size.z*1.6);shadow.rotation.y=this.yaw;shadow.material.uniforms.o.value=this.shade;
       nozzle.visible=!!this.head&&this.cut<1;if(nozzle.visible){const y=-this.H/2+this.h*this.cut,k=this.cut*160;nozzle.scale.setScalar(this.rad/62);nozzle.position.set(Math.sin(k*1.3)*this.size.x*.24,y,Math.cos(k)*this.size.z*.22)}
       R.render(S,C);S.remove(this.grp)}
