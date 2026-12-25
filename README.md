@@ -2,6 +2,8 @@
 
 Κατάστημα για 3D εκτυπώσεις, σε ελληνικά και αγγλικά. Τρέχει στο Cloudflare: στατικές σελίδες, ένας Worker σε TypeScript, βάση D1 (SQL) και χώρος αρχείων KV.
 
+Κάθε push στον κλάδο `shop` χτίζεται και ανεβαίνει μόνο του από το Cloudflare (Worker `3d-ninja`, deploy command `npm run deploy`).
+
 - `public/`: σελίδες, εμφάνιση, 3D μοντέλα. `js/price.js` είναι οι κανόνες τιμών, κοινοί για σελίδα και server.
 - `src/`: ο server. `orders.ts` παραγγελίες, `viva.ts` πληρωμές, `admin.ts` διαχείριση, `account.ts` πελάτες.
 - `migrations/`: η βάση. Κάθε αλλαγή της μπαίνει σε νέο αρχείο.
