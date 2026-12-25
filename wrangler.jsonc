@@ -3,6 +3,7 @@
   "name": "3d-ninja",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
+  "preview_urls": false,
   "workers_dev": true,
   "assets": { "directory": "./public", "binding": "ASSETS" },
   // Wrangler creates the database and the file store on the first deploy.
