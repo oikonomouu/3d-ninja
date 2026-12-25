@@ -1,0 +1,23 @@
+/* Parts that came with the real shop: search, checkout, product, order and text pages. */
+#testbar{background:#fff;color:#000;font-weight:800;text-align:center;padding:8px 16px;max-width:none}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-width:640px}
+input[type=search],input[type=password],input[type=number],input[type=date]{width:100%;min-height:52px;padding:12px 14px;background:var(--p);color:#fff;border:1px solid #59625a;border-radius:4px;font-size:17px;appearance:none}
+#sort{width:auto}
+#prodi{display:none}.flat .view canvas,.flat .view .scrub,.flat .zoom{display:none}.flat #prodi{display:block;width:100%;height:100%;object-fit:contain;grid-row:1/-1}
+.agree{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:400}.agree input,input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--e)}
+.hp{position:absolute;left:-9999px}
+.sum.small{font-size:17px}.sum.small strong{font-size:17px}#cart-b form{gap:16px}#cart-b h3{margin-top:12px}
+.flinks{display:flex;flex-wrap:wrap;gap:4px 24px}.flinks a{padding:10px 0;font-weight:800}
+.hlink{padding:10px 0;margin-left:auto}.hlink+.hlink{margin-left:0}
+header:has(.hlink){height:60px;flex-wrap:nowrap}
+.narrow{width:min(760px,100%);margin-inline:auto;padding:clamp(32px,6vw,72px) var(--g);display:grid;gap:22px}.narrow h1{font-size:clamp(46px,7vw,80px)}.narrow h2{font-size:36px;margin-top:14px}.narrow ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.pp{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.pp strong{font:900 48px/1 "Sofia Sans Extra Condensed",sans-serif}.pp span{color:var(--d)}
+.ppage{padding:clamp(20px,4vw,56px) var(--g);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.pshots{display:grid;gap:12px}.pshots img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}.pinfo{display:grid;gap:22px;position:sticky;top:84px}.pinfo h1{font-size:clamp(46px,6vw,88px)}.pinfo .lead{font-size:21px}.crumb,.pinfo .small,.pinfo dt{color:var(--d)}
+.pnear{grid-column:1/-1;padding:24px 0;display:grid;gap:20px}.same a{text-decoration:none;display:grid;gap:4px;align-content:start}.same a span{color:var(--d)}.same a img{width:100%;height:auto}
+.state{display:inline-block;background:var(--e);color:#000;font-weight:800;padding:8px 14px;border-radius:4px;justify-self:start}.state.warnc{background:#fff}
+.olist{display:grid;border-top:1px solid var(--l)}.olist>*{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:16px 0;border-bottom:1px solid var(--l);text-decoration:none}.olist p,.olist span{color:var(--d);overflow-wrap:anywhere}
+@media(max-width:760px){.ppage{grid-template-columns:minmax(0,1fr)}.pinfo{position:static}}
+.langb{background:none;border:0;min-height:44px;padding:0 4px;font-weight:800;text-decoration:underline;text-decoration-color:var(--e);text-decoration-thickness:3px;text-underline-offset:6px}
+.in{padding:0;width:100%}.in[hidden]{display:none}
+.narrow .note,.adm .note{background:var(--p);max-width:none}.sum{align-items:baseline;gap:16px;max-width:none}.sum strong{white-space:nowrap}#toast{width:max-content}

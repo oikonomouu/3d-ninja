@@ -43,7 +43,7 @@ outgoingLight=mix(outgoingLight,vec3(1.,.9,.7),hot*smoothstep(layer*5.,0.,cut-vL
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));const I=b64(d.i,d.wide?Uint32Array:Uint16Array);g.setIndex(new THREE.BufferAttribute(I,1));
     g.addGroup(0,d.split,0);if(I.length>d.split)g.addGroup(d.split,I.length-d.split,1);return g;
   }
-  const load = id => {if(!cache.has(id))cache.set(id,fetch(`models/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(decode).catch(e=>{cache.delete(id);throw e}));return cache.get(id)};
+  const load = id => {if(!cache.has(id))cache.set(id,(src=>fetch(src).then(r=>{if(!r.ok)throw Error(r.status);return src.endsWith('.json')?r.json().then(decode):r.blob().then(b=>Files.read(new File([b],'m.stl'))).then(P=>Files.geometry(P,Files.measure(P,true)))}))((typeof ITEMS!=='undefined'&&ITEMS.find(i=>i.id===id)?.model)||`/models/${id}.json`).catch(e=>{cache.delete(id);throw e}));return cache.get(id)};
   const FLAT = new Set(['shuriken','oni','snowflake','bone','spinner','cutter','cstar','cheart','cbunny','cdino','ctree','chouse','canes','fish','leash','coaster']);
 
   class V{

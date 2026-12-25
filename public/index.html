@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <title>3D Ninja</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="claude:search" content="Prototype online shop for 3D prints, in Greek and English. Visitors browse printable models in live 3D, change colour, size and material, upload their own STL, 3MF, OBJ or STEP file, put a name on keychains, card holders and pencil cups, turn a link or Wi-Fi into a printable QR stand, or ask for a custom design, then go through a demo checkout. Black and electric green.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="3D εκτυπώσεις κατά παραγγελία: έτοιμα σχέδια, δικό σου αρχείο ή σχέδιο από την αρχή.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Sofia+Sans:wght@400;600;800&family=Comfortaa:wght@700&family=Mynerve&family=Alegreya:wght@800&display=swap">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/shop.css">
 </head>
 <body>
 <a class="skip" href="#catalog" data-t="skip">Πήγαινε στον κατάλογο</a>
+<p id="testbar" data-t="test" hidden>Δοκιμαστικό κατάστημα: οι παραγγελίες δεν χρεώνονται και δεν στέλνονται.</p>
 <header>
   <a class="logo" href="#top" translate="no">3D Ninja</a>
   <nav aria-label="Μενού">
@@ -38,8 +38,9 @@
 
 <section id="catalog">
   <div class="head"><h2 data-t="cat-h">Κατάλογος</h2>
-    <p data-t="cat-p">Πάτησε ένα σχέδιο για να το γυρίσεις σε 3D και να διαλέξεις μέγεθος, υλικό και χρώμα. Οι εικόνες είναι φωτορεαλιστικές απεικονίσεις και οι τιμές δείγμα.</p></div>
+    <p data-t="cat-p">Πάτησε ένα σχέδιο για να το γυρίσεις σε 3D και να διαλέξεις μέγεθος, υλικό και χρώμα. Οι εικόνες είναι φωτορεαλιστικές απεικονίσεις.</p></div>
   <div class="tools">
+    <div class="find"><input type="search" id="find" autocomplete="off" enterkeyhint="search"><select id="sort" aria-label="Σειρά / Order"><option value=""></option><option value="up"></option><option value="down"></option></select></div>
     <div class="chips" id="cats" role="group" aria-label="Κατηγορίες"></div>
     <div class="paint"><span id="paint-l" data-t="paint">Δες τα όλα σε</span><div class="sw" id="paint" role="group" aria-labelledby="paint-l"></div></div>
   </div>
@@ -90,7 +91,7 @@
       <h2 data-t="up-h">Έχεις δικό σου αρχείο; Στείλ’ το.</h2>
       <p data-t="up-p">Δεχόμαστε STL, 3MF, OBJ και STEP. Τα τρία πρώτα τα βλέπεις αμέσως σε 3D, με διαστάσεις και εκτίμηση υλικού. Το STEP το ανοίγουμε εμείς.</p>
       <div class="drop" id="drop"><input type="file" id="file" accept=".stl,.3mf,.obj,.step,.stp"><label for="file" class="btn dark" data-t="up-b">Διάλεξε αρχείο</label><button class="btn line" id="sample" data-t="up-s">Δοκίμασε με δείγμα</button></div>
-      <p class="small" data-t="up-n">Στο πρωτότυπο το αρχείο δεν φεύγει από τη συσκευή σου.</p>
+      <p class="small" data-t="up-n">Το αρχείο μένει στη συσκευή σου μέχρι να ζητήσεις τιμή. Μετά το βλέπουμε μόνο εμείς. Έως 24 MB.</p>
       <div id="up-info" hidden aria-live="polite"></div>
     </div>
     <div class="bed"><canvas id="upv" tabindex="0" role="img" aria-label="Προβολή του αρχείου σου"></canvas><p id="bed-t" data-t="bed">Άφησε εδώ το αρχείο σου</p></div>
@@ -133,7 +134,7 @@
   <details open><summary data-t="q1">Θα φαίνονται γραμμές πάνω στο αντικείμενο;</summary><p data-t="a1">Ναι, αν κοιτάξεις από κοντά. Κάθε κομμάτι χτίζεται από λεπτές στρώσεις πλαστικού. Στις καμπύλες φαίνονται περισσότερο, στις κάθετες πλευρές λιγότερο.</p></details>
   <details><summary data-t="q2">Πόσα χρώματα μπορεί να έχει ένα κομμάτι;</summary><p data-t="a2">Έως επτά σε μία εκτύπωση. Στον κατάλογο βλέπεις ένα ή δύο. Για περισσότερα, γράψ’ το στο αίτημά σου.</p></details>
   <details><summary data-t="q3">Πόσο μεγάλο μπορεί να είναι;</summary><p data-t="a3">Έως περίπου 30 × 32 × 32 cm σε ένα κομμάτι. Τα μεγαλύτερα τυπώνονται σε μέρη που ενώνονται.</p></details>
-  <details><summary data-t="q4">Μπορώ να επιστρέψω κάτι που φτιάχτηκε για μένα;</summary><p data-t="a4">Στην ΕΕ, το δικαίωμα υπαναχώρησης 14 ημερών δεν καλύπτει προϊόντα που φτιάχτηκαν με τις προδιαγραφές σου ή είναι προσωποποιημένα (Οδηγία 2011/83/ΕΕ, άρθρο 16γ). Αν το κομμάτι έρθει ελαττωματικό, η νόμιμη εγγύηση ισχύει κανονικά.</p></details>
+  <details><summary data-t="q4">Μπορώ να επιστρέψω κάτι που φτιάχτηκε για μένα;</summary><p data-t="a4">Για τα έτοιμα σχέδια έχεις 14 ημέρες να αλλάξεις γνώμη. Στην ΕΕ, το δικαίωμα υπαναχώρησης 14 ημερών δεν καλύπτει προϊόντα που φτιάχτηκαν με τις προδιαγραφές σου ή είναι προσωποποιημένα (Οδηγία 2011/83/ΕΕ, άρθρο 16γ). Αν το κομμάτι έρθει ελαττωματικό, η νόμιμη εγγύηση ισχύει κανονικά.</p></details>
   <details><summary data-t="q7">Τυπώνετε στ’ αλήθεια τα πάντα;</summary><p data-t="a7">Σχεδόν ό,τι γίνεται από πλαστικό. Δεν κάνουμε μέταλλο, γυαλί, φώτα ή ηλεκτρονικά. Τα πολύ λεπτά κομμάτια και όσα σηκώνουν μεγάλο βάρος τα εξετάζουμε ένα ένα και σου λέμε αν αντέχουν.</p></details>
   <details><summary data-t="q5">Τυπώνετε οποιοδήποτε αρχείο;</summary><p data-t="a5">Όχι όπλα ή εξαρτήματά τους, και όχι σχέδια που δεν έχεις δικαίωμα να χρησιμοποιήσεις, όπως ήρωες ταινιών και παιχνιδιών χωρίς άδεια.</p></details>
   <details><summary data-t="q6">Είναι ασφαλή για φαγητό;</summary><p data-t="a6">Για παρατεταμένη επαφή με φαγητό δεν τα προτείνουμε, γιατί οι στρώσεις κρατούν υπολείμματα. Τα κουπ πατ είναι για σύντομη χρήση και πλύσιμο στο χέρι.</p></details>
@@ -142,11 +143,12 @@
 </main>
 <footer class="green">
   <p class="logo xl" translate="no">3D Ninja</p>
-  <p data-t="ft">Πρωτότυπο. Δεν γίνονται πραγματικές παραγγελίες ή χρεώσεις. Στοιχεία επιχείρησης, όροι και τρόποι αποστολής θα μπουν πριν ανοίξει το κατάστημα.</p>
+  <p class="flinks"><a href="/account" data-t="f1">Οι παραγγελίες μου</a><a href="/terms" data-t="f2">Όροι</a><a href="/privacy" data-t="f3">Απόρρητο</a><a href="/withdraw" data-t="f4">Υπαναχώρηση από αγορά</a></p>
+  <p id="biz"></p>
 </footer>
 
 <dialog id="prod" aria-labelledby="p-name"><button class="x" data-close aria-label="Κλείσιμο">×</button><div class="pd">
-  <div class="view"><canvas id="prodv" tabindex="0" role="img" aria-label="Μοντέλο σε 3D"></canvas>
+  <div class="view"><canvas id="prodv" tabindex="0" role="img" aria-label="Μοντέλο σε 3D"></canvas><img id="prodi" alt="">
     <div class="zoom"><button id="zin" aria-label="Μεγέθυνση">+</button><button id="zout" aria-label="Σμίκρυνση">−</button></div>
     <div class="scrub"><label for="p-layer"><span data-t="inside">Κόψ’ το για να δεις μέσα</span></label><input type="range" id="p-layer" min="20" max="1000" value="1000"></div></div>
   <form id="pform"><h2 id="p-name"></h2><p id="p-desc"></p>
@@ -165,5 +167,5 @@
 <script src="libs/qrcode.js"></script>
 <script src="libs/gsap.min.js"></script>
 <script src="libs/ScrollTrigger.min.js"></script>
-<script src="js/text.js"></script><script src="js/data.js"></script><script src="js/catalog.js"></script><script src="js/viewer.js"></script><script src="js/files.js"></script><script src="js/workshop.js"></script><script src="js/app.js"></script>
+<script src="js/base.js"></script><script src="js/text.js"></script><script src="js/price.js"></script><script src="/api/shop.js"></script><script src="js/catalog.js"></script><script src="js/viewer.js"></script><script src="js/files.js"></script><script src="js/workshop.js"></script><script src="js/app.js"></script>
 </body></html>

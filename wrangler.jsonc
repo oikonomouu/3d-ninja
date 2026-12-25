@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "3d-ninja",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Wrangler creates the database and the file store on the first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "3d-ninja", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "FILES" }],
+  "triggers": { "crons": ["20 3 * * *"] },
+  "observability": { "enabled": true },
+  // PAY_MODE "test" uses Viva's demo when its keys are set, or a simulated page when they are not.
+  // Only "live" takes real money. Keys and passwords are secrets, never written here.
+  "vars": { "PAY_MODE": "test" }
+}

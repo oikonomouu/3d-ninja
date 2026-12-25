@@ -1,0 +1,17 @@
+{
+  "name": "3d-ninja",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "check": "tsc --noEmit",
+    "test": "node --test test/shop.test.mjs",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "miniflare": "^4.20260730.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

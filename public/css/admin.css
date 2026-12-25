@@ -1,0 +1,12 @@
+.adm{padding:28px var(--g) 80px;display:grid;gap:22px;max-width:1280px;margin-inline:auto}.adm h1{font-size:clamp(40px,5vw,60px)}.adm h2{font-size:34px}.adm section{padding:24px 0;border-top:1px solid var(--l);display:grid;gap:16px}
+nav button{flex:none;background:none;border:0;padding:0 2px;min-height:44px;white-space:nowrap}nav [aria-current]{font-weight:800;text-decoration:underline;text-decoration-color:var(--e);text-decoration-thickness:3px;text-underline-offset:6px}
+.adm .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar input[type=search]{max-width:340px}
+.adm .olist>button{background:none;border:0;border-bottom:1px solid var(--l);text-align:left}
+.adm .btn{min-height:46px;padding:0 18px}.two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px;align-items:start}
+.kv p{overflow-wrap:anywhere}.log{color:var(--d);font-size:15px;display:grid;gap:4px}.alert{color:#ffb4a8;font-weight:800}
+.set{display:grid;gap:10px}.set>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.set input:not([type=checkbox]){width:auto;flex:1 1 150px}.set input[type=number],.set input.eur{flex:0 1 110px}.set input[type=color]{flex:0 0 56px;height:52px;padding:4px;background:var(--p);border:1px solid #59625a;border-radius:4px}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 14px}.prods button{background:none;border:0;padding:0;text-align:left;display:grid;gap:3px;align-content:start}.prods img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;background:#111}.prods span{color:var(--d);font-size:15px}.prods .offp{opacity:.45}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}.thumbs div{display:grid;gap:4px}.thumbs img{width:110px;height:110px;object-fit:cover;border-radius:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;color:var(--d)}
+.adm label.agree{font-weight:600}
+#out{margin-left:auto}.adm>.btn{justify-self:start}.olist .bar,.olist input[type=text]{grid-column:1/-1}
