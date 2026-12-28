@@ -12,7 +12,8 @@ function draw(){
     el('p',{},say(...HELP[O.status])),O.tracking&&el('p',{},say('Αριθμός αποστολής: ','Tracking number: '),el('b',{translate:'no'},O.tracking)),
     el('div',{class:'olist'},O.items.map(i=>el('div',{},el('b',{},`${i.qty} × ${i.label[L]}`),el('b',{},i.unit==null?say('Θα τιμολογηθεί','To be priced'):eur(i.unit*i.qty)),el('p',{},i.detail[L])))),
     line(O.ship,eur(O.shipCents)),line(quote?say('Μέχρι εδώ','So far'):say('Σύνολο','Total'),eur(O.total),'sum'),
-    pay&&el('button',{type:'button',class:'btn go',onclick:async b=>{const t=b.currentTarget;t.disabled=true;e.textContent='';try{location.href=(await api(`orders/${code}/pay`,{key})).url}catch(x){t.disabled=false;e.textContent=why(x)}}},say(`Πλήρωσε ${eur(O.total)}`,`Pay ${eur(O.total)}`)),e,
+    pay&&!O.payOn&&el('p',{class:'note'},say('Οι online πληρωμές είναι κλειστές για λίγο. Η παραγγελία σου κρατιέται. Κράτησε αυτή τη σελίδα και πλήρωσε όταν ανοίξουν.','Online payments are closed for a short while. Your order is kept. Save this page and pay when they open.')),
+    pay&&O.payOn&&el('button',{type:'button',class:'btn go',onclick:async b=>{const t=b.currentTarget;t.disabled=true;e.textContent='';try{location.href=(await api(`orders/${code}/pay`,{key})).url}catch(x){t.disabled=false;e.textContent=why(x)}}},say(`Πλήρωσε ${eur(O.total)}`,`Pay ${eur(O.total)}`)),e,
     O.mode!=='live'&&el('p',{class:'small'},say('Δοκιμαστικό κατάστημα: δεν χρεώνεσαι και δεν στέλνουμε τίποτα.','Test shop: you are not charged and nothing is shipped.')),
     el('p',{},say('Αποστολή σε: ','Shipping to: '),O.name,', ',O.addr),
     ['sent','done'].includes(O.status)&&el('p',{},el('a',{href:'/withdraw?c='+O.code},say('Θέλω να υπαναχωρήσω από την αγορά','I want to withdraw from this purchase'))))}

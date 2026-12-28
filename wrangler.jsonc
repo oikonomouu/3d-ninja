@@ -10,8 +10,5 @@
   "d1_databases": [{ "binding": "DB", "database_name": "3d-ninja", "migrations_dir": "migrations" }],
   "kv_namespaces": [{ "binding": "FILES" }],
   "triggers": { "crons": ["20 3 * * *"] },
-  "observability": { "enabled": true },
-  // PAY_MODE "test" uses Viva's demo when its keys are set, or a simulated page when they are not.
-  // Only "live" takes real money. Keys and passwords are secrets, never written here.
-  "vars": { "PAY_MODE": "test" }
+  "observability": { "enabled": true }
 }

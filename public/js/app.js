@@ -154,13 +154,13 @@ async function order(f){let bad;for(const[k,,,test]of FIELDS){const i=$('#w-'+k)
   const say=m=>{$('#e-all').textContent=m},b=f.querySelector('.go');busy=true;b.disabled=true;b.textContent=tr.sending;say('');
   const data={lang:L,who:form,ship:ship().id,total:total(),terms:true,site:$('#w-site').value,note:$('#w-note').value,items:cart.map(({img,key,name,...c})=>c)},same=JSON.stringify(data);if(same!==idemFor){idem=crypto.randomUUID();idemFor=same}
   try{const o=await api('orders',{...data,idem});store('last',o.link);cart=[];save();
-    if(!o.quote)try{const u=new URL(o.link),p=await api(`orders/${o.code}/pay`,{key:u.searchParams.get('k')});location.href=p.url;return}catch{}
+    if(!o.quote&&SHOP.payOn)try{const u=new URL(o.link),p=await api(`orders/${o.code}/pay`,{key:u.searchParams.get('k')});location.href=p.url;return}catch{}
     location.href=o.link
   }catch(x){busy=false;b.disabled=false;b.textContent=payText();
     if(x.code==='file'){cart=cart.filter(c=>!c.file);save();cartView()}
     if(x.code==='field'){const i=$('#w-'+x.more.field);if(i){$('#e-'+x.more.field).textContent=tr.errs[x.more.field];i.focus();return}}
     if($('#e-all'))say(why(x));else toast(why(x))}}
-const payText=()=>cart.some(quoted)?tr.send:tr.pay(eur(total()));
+const payText=()=>cart.some(quoted)?tr.send:!SHOP.payOn?tr.keep:tr.pay(eur(total()));
 function cartView(){const b=$('#cart-b');if(!cart.length)return b.replaceChildren(el('p',{},tr.empty),el('p',{},el('a',{href:'/account'},tr.mine)));const quote=cart.some(quoted),note=$('#w-note')?.value||'',okd=$('#w-ok')?.checked||false;
   const rows=cart.map((c,i)=>{const q=d=>()=>{c.n=Math.min(500,Math.max(1,c.n+d));save();cartView()};return el('div',{class:'item'},c.img?el('img',{src:c.img,alt:'',width:'72',height:'72'}):el('span'),el('div',{},el('b',{},label(c)),el('p',{},detail(c)),el('div',{class:'q'},el('button',{type:'button','aria-label':tr.less,onclick:q(-1)},'−'),el('span',{},String(c.n)),el('button',{type:'button','aria-label':tr.more,onclick:q(1)},'+'),el('button',{type:'button',class:'rm',onclick:()=>{cart.splice(i,1);save();cartView()}},tr.rm))),el('b',{},quoted(c)?tr.later:eur(unit(c)*c.n)))});
   const line=(k,v,c='sum small')=>el('p',{class:c},el('span',{},k),el('strong',{},v));
@@ -172,7 +172,7 @@ function cartView(){const b=$('#cart-b');if(!cart.length)return b.replaceChildre
     line(tr.items,eur(sum())),line(ships.length>1?tr.shipL:ship()[L],eur(total()-sum())),line(quote?tr.soFar:tr.total,eur(total()),'sum'),quote&&el('p',{class:'note'},tr.quoteNote),
     cart.some(c=>c.pass)&&el('p',{class:'note'},tr.wifiNote),cart.some(c=>c.kind!=='item')&&el('p',{class:'small'},tr.noReturn),
     el('div',{class:'f'},el('label',{class:'agree'},(()=>{const c=el('input',{type:'checkbox',id:'w-ok',onchange:()=>{$('#e-ok').textContent=''}});c.checked=okd;return c})(),el('span',{},tr.agree[0],el('a',{href:'/terms',target:'_blank'},tr.agree[1]),tr.agree[2],el('a',{href:'/privacy',target:'_blank'},tr.agree[3]))),el('p',{class:'err',id:'e-ok'})),
-    el('button',{class:'btn go'},payText()),el('p',{class:'err',id:'e-all',role:'alert'}),SHOP.mode!=='live'&&el('p',{class:'small'},tr.testNote));
+    !SHOP.payOn&&!quote&&el('p',{class:'note'},tr.keepNote),el('button',{class:'btn go'},payText()),el('p',{class:'err',id:'e-all',role:'alert'}),SHOP.mode!=='live'&&el('p',{class:'small'},tr.testNote));
   b.replaceChildren(...rows,f)}
 $('#open-cart').onclick=()=>{cartView();$('#cart').showModal()};redraw.push(()=>{if($('#cart').open)cartView()});
 $('#testbar').hidden=SHOP.mode==='live';

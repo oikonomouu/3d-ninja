@@ -36,8 +36,8 @@ export const publicProduct = (p: Product) => ({
 });
 
 /** The catalogue as a script, so the page can draw itself without waiting for a second request. */
-export async function shopScript(env: Env, mode: string) {
+export async function shopScript(env: Env, pay: { mode: string; on: boolean }) {
   const [s, p] = await Promise.all([settings(env), env.DB.prepare('SELECT * FROM products WHERE active=1 ORDER BY sort,id').all<Product>()]);
-  const data = { colors: s.colors, materials: s.materials, cats: s.cats, made: s.made, tiers: s.tiers, shipping: s.shipping.filter(x => x.on), shop: s.shop, items: p.results.map(publicProduct), mode };
+  const data = { colors: s.colors, materials: s.materials, cats: s.cats, made: s.made, tiers: s.tiers, shipping: s.shipping.filter(x => x.on), shop: s.shop, items: p.results.map(publicProduct), mode: pay.mode, payOn: pay.on };
   return new Response(`const SHOP=${JSON.stringify(data)};`, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' } });
 }

@@ -1,7 +1,6 @@
 export interface Env {
   DB: D1Database; ASSETS: Fetcher; FILES: KVNamespace;
-  PAY_MODE?: string; ADMIN_PASSWORD?: string;
-  VIVA_CLIENT_ID?: string; VIVA_CLIENT_SECRET?: string; VIVA_SOURCE?: string; VIVA_MERCHANT_ID?: string; VIVA_API_KEY?: string;
+  ADMIN_PASSWORD?: string;
   RESEND_API_KEY?: string; MAIL_FROM?: string;
 }
 export type Lang = 'el' | 'en';

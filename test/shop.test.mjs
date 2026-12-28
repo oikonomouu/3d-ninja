@@ -16,10 +16,11 @@ async function outbound(req) {
   if (u.pathname === '/api/messages/config/token') return Response.json({ Key: 'VERIFYKEY' });
   return new Response('', { status: 599 });
 }
-async function shop(bindings) {
-  const mf = new Miniflare({ workers: [{ name: 'shop', modules: true, scriptPath: 'dist/index.js', compatibilityDate: '2026-08-01', d1Databases: ['DB'], kvNamespaces: ['FILES'], bindings: { PAY_MODE: 'test', ADMIN_PASSWORD: PASS, ...bindings }, serviceBindings: { ASSETS: () => new Response('asset') }, outboundService: outbound }] });
+async function shop(bindings, keys = {}) {
+  const mf = new Miniflare({ workers: [{ name: 'shop', modules: true, scriptPath: 'dist/index.js', compatibilityDate: '2026-08-01', d1Databases: ['DB'], kvNamespaces: ['FILES'], bindings: { ADMIN_PASSWORD: PASS, ...bindings }, serviceBindings: { ASSETS: () => new Response('asset') }, outboundService: outbound }] });
   const db = await mf.getD1Database('DB');
   for (const f of fs.readdirSync('migrations').sort()) for (const q of fs.readFileSync('migrations/' + f, 'utf8').replace(/^--.*$/gm, '').split(/;\s*\n/)) if (q.trim()) await db.prepare(q).run();
+  for (const m in keys) await db.prepare('INSERT INTO viva VALUES(?,?,?,?,?,?)').bind(m, ...keys[m]).run();
   let ip = 1;
   const call = async (path, data, o = {}) => {
     const r = await mf.dispatchFetch(HOST + path, { method: o.method || (data === undefined ? 'GET' : 'POST'), redirect: 'manual', body: data === undefined ? undefined : typeof data === 'string' || data instanceof Uint8Array || data instanceof FormData ? data : JSON.stringify(data), headers: { origin: HOST, ...(data instanceof Uint8Array ? { 'content-length': String(data.length) } : {}), 'cf-connecting-ip': o.ip || '10.0.0.' + ip++, ...(o.cookie ? { cookie: o.cookie } : {}), ...o.headers } });
@@ -30,7 +31,7 @@ async function shop(bindings) {
 }
 before(async () => {
   execSync('npx wrangler deploy --dry-run --outdir dist', { stdio: 'pipe' });
-  demo = await shop({ VIVA_CLIENT_ID: 'id', VIVA_CLIENT_SECRET: 'secret', VIVA_SOURCE: '1234', VIVA_MERCHANT_ID: 'm', VIVA_API_KEY: 'k' });
+  demo = await shop({}, { demo: ['id', 'secret', '1234', 'm', 'k'] });
   sim = await shop({});
 });
 after(async () => { await demo?.mf.dispose(); await sim?.mf.dispose(); });
@@ -102,7 +103,7 @@ test('the simulated payment page exists only without Viva keys', async () => {
 });
 
 test('live mode never falls back to a simulated payment', async () => {
-  const live = await shop({ PAY_MODE: 'live' }); const o = await place(live); assert.equal((await live.call(`/api/orders/${o.code}/pay`, { key: o.k })).status, 503); await live.mf.dispose();
+  const live = await shop({}); await live.db.prepare('UPDATE pay SET live=1').run(); const o = await place(live); assert.equal((await live.call(`/api/orders/${o.code}/pay`, { key: o.k })).status, 503); await live.mf.dispose();
 });
 
 test('Viva can check the webhook address', async () => { assert.deepEqual((await demo.call('/api/viva/webhook')).j, { Key: 'VERIFYKEY' }); });
@@ -157,6 +158,54 @@ test('the admin can run the shop, and mistakes are refused', async () => {
   assert.equal((await A(`customers/${row.customer_id}/erase`, {})).status, 409); assert.equal((await A('orders/' + row.id, { status: 'sent', tracking: 'AB1' }, 'PATCH')).status, 200);
   assert.equal((await A('orders/' + row.id)).j.items[0].secret, null); await A('orders/' + row.id, { status: 'done' }, 'PATCH'); assert.equal((await A(`customers/${row.customer_id}/erase`, {})).status, 200);
   assert.doesNotMatch((await A('export/backup')).t, /csv@example|HYPERLINK/); assert.equal((await A('orders/' + row.id)).j.total_cents, 1640);
+});
+
+test('people get their own access, and lose it at once', async () => {
+  const s = await shop({}), own = await admin(s), A = (c, p, d, method) => s.call('/api/admin/' + p, d, { cookie: c, method });
+  const inv = (await A(own, 'team', { name: 'Νίκος' })).j.link.split('#join-')[1]; assert.equal((await A(own, 'team', { name: 'Νίκος' })).status, 409); assert.equal((await A(own, 'team', { name: 'Ιδιοκτήτης' })).status, 409);
+  assert.equal((await s.call('/api/admin/join', { key: 'x'.repeat(43) })).status, 403);
+  const tries = await Promise.all([1, 2, 3].map(() => s.call('/api/admin/join', { key: inv }))), ok = tries.filter(r => r.status === 200); assert.equal(ok.length, 1, 'an invitation works once');
+  const code = ok[0].j.code, c = ok[0].h.get('set-cookie').split(';')[0]; assert.ok(code.length >= 24);
+  const home = (await A(c, 'home')).j; assert.deepEqual([home.owner, home.who], [false, 'Νίκος']); assert.equal((await A(c, 'orders')).status, 200); assert.equal((await A(c, 'customers')).status, 200);
+  for (const [p, d, m] of [['team'], ['team', { name: 'Άλλος' }], ['team/1', {}], ['team/1', undefined, 'DELETE']]) assert.equal((await A(c, p, d, m)).status, 403, 'only the owner manages people');
+  const v = (await A(c, 'products')).j.products.find(p => p.id === 'vase'); await A(c, 'products/vase', { ...v, price: 2100 }, 'PUT');
+  const t = (await A(own, 'team')).j; assert.ok(t.log.some(l => l.who === 'Νίκος' && /vase.*19,90.*21,00/.test(l.text)), JSON.stringify(t.log)); assert.doesNotMatch(JSON.stringify(t), /hash/);
+  for (const secret of [code, inv]) assert.doesNotMatch(JSON.stringify((await s.db.prepare('SELECT * FROM members').all()).results), new RegExp(secret)); assert.doesNotMatch((await A(own, 'export/backup')).t, /code_hash|client_secret/);
+  const again = (await s.call('/api/admin/login', { password: code })).h.get('set-cookie').split(';')[0]; assert.equal((await A(again, 'home')).j.who, 'Νίκος');
+  const id = t.members[0].id, inv2 = (await A(own, 'team/' + id, {})).j.link.split('#join-')[1]; assert.equal((await A(c, 'home')).status, 401, 'a new link ends the old sessions'); assert.equal((await s.call('/api/admin/login', { password: code })).status, 403);
+  const r = await s.call('/api/admin/join', { key: inv2 }), c2 = r.h.get('set-cookie').split(';')[0]; assert.equal((await A(c2, 'home')).status, 200);
+  await A(own, 'team/' + id, undefined, 'DELETE'); assert.equal((await A(c2, 'home')).status, 401); assert.equal((await s.call('/api/admin/login', { password: r.j.code })).status, 403); assert.equal((await A(own, 'home')).status, 200);
+  const late = (await A(own, 'team', { name: 'Αργός' })).j.link.split('#join-')[1]; await s.db.prepare("UPDATE members SET invite_until=1").run(); assert.equal((await s.call('/api/admin/join', { key: late })).status, 403);
+  await s.db.prepare("UPDATE sessions SET stamp='other password'").run(); assert.equal((await A(own, 'home')).status, 401, 'a changed owner password ends the session'); await s.mf.dispose();
+});
+
+test('Viva can be connected, closed and removed from the admin area', async () => {
+  const s = await shop({}), c = await admin(s), V = (d, method, to = '') => s.call('/api/admin/viva' + to, d, { cookie: c, method }), good = { client_id: 'id', client_secret: 'secret', source: '1234' };
+  assert.equal((await s.call('/api/admin/viva')).status, 401); assert.equal((await V()).j.mode, 'sim');
+  for (const [bad, code] of [[{ ...good, client_secret: 'no' }, 'keys'], [{ ...good, source: '12' }, 'field'], [{ ...good, client_id: '' }, 'field'], [{ ...good, client_id: 'λάθος' }, 'keys']]) assert.equal((await V(bad, 'PUT', '/demo')).j.error, code); assert.equal((await V()).j.mode, 'sim', 'refused keys are not kept');
+  assert.equal((await V(good, 'PUT', '/demo')).status, 200); const g = await V(); assert.deepEqual([g.j.mode, g.j.demo.set, g.j.demo.hook, g.j.live.set], ['demo', true, false, false]); assert.doesNotMatch(g.t, /"secret"/);
+  assert.equal((await V({ source: '1234', merchant_id: 'm', api_key: 'k' }, 'PUT', '/demo')).status, 200, 'blank fields keep what was there'); assert.deepEqual((await s.call('/api/viva/webhook')).j, { Key: 'VERIFYKEY' });
+  const o = await place(s), pay = () => s.call(`/api/orders/${o.code}/pay`, { key: o.k }); assert.match((await pay()).j.url, /^https:\/\/demo\.vivapayments/); const ref = made.at(-1).ref;
+  await V({ on: false }, 'PATCH'); assert.equal((await pay()).j.error, 'payoff'); assert.match((await s.call('/api/shop.js')).t, /"payOn":false/); await place(s);
+  const id = crypto.randomUUID(); viva.set(id, { ref, status: 'F', amount: 23.4 }); await s.call('/api/viva/webhook', { EventData: { TransactionId: id } }); assert.equal((await s.call('/api/orders/' + o.code, { key: o.k })).j.status, 'paid', 'a payment already open still counts');
+  await V({ on: true }, 'PATCH'); await V({}, 'DELETE', '/demo'); assert.equal((await V()).j.mode, 'sim'); assert.doesNotMatch((await s.call('/api/admin/team', undefined, { cookie: c })).t, /"secret"/); await s.mf.dispose();
+});
+
+test('real money: opened on purpose, with a password, and never mixed with tests', async () => {
+  const s = await shop({}, { demo: ['id', 'secret', '1234', 'm', 'k'] }), own = await admin(s), A = (c, d, method, to = '') => s.call('/api/admin/viva' + to, d, { cookie: c, method });
+  const inv = (await s.call('/api/admin/team', { name: 'Νίκος' }, { cookie: own })).j.link.split('#join-')[1], j = await s.call('/api/admin/join', { key: inv }), c = j.h.get('set-cookie').split(';')[0], password = j.j.code, good = { client_id: 'id', client_secret: 'secret', source: '5678', merchant_id: 'm', api_key: 'k' };
+  for (const bad of [undefined, '', 'wrong', PASS]) assert.equal((await A(c, { ...good, password: bad }, 'PUT', '/live')).j.error, 'password', 'only their own code counts');
+  assert.equal((await A(c, { live: true, password }, 'PATCH')).j.error, 'nolive'); assert.equal((await A(c, { ...good, password }, 'PUT', '/live')).status, 200);
+  const start = o => s.call(`/api/orders/${o.code}/pay`, { key: o.k }), status = async o => (await s.call('/api/orders/' + o.code, { key: o.k })).j.status, hook = (id, to = '') => s.call('/api/viva/webhook' + to, { EventData: { TransactionId: id } });
+  const t = await place(s); await start(t); const testRef = made.at(-1).ref; assert.equal(made.at(-1).host, 'demo-api.vivapayments.com', 'saving live keys does not switch the shop');
+  assert.equal((await A(c, { live: true }, 'PATCH')).status, 403); assert.equal((await A(c, { live: true, password }, 'PATCH')).status, 200);
+  const o = await place(s); await start(o); const ref = made.at(-1).ref; assert.deepEqual([made.at(-1).host, made.at(-1).sourceCode], ['api.vivapayments.com', '5678']);
+  const id = crypto.randomUUID(); viva.set(id, { ref, status: 'F', amount: 23.4 }); await hook(id); assert.equal(await status(o), 'new', 'the demo account cannot confirm real money');
+  await A(own, { live: false, password: PASS }, 'PATCH'); await s.call(`/pay?t=${id}&s=${ref}`); assert.equal(await status(o), 'paid', 'a real payment still counts after the switch back');
+  const id2 = crypto.randomUUID(); viva.set(id2, { ref: testRef, status: 'F', amount: 23.4 }); await hook(id2, '/live'); assert.equal(await status(t), 'new'); await hook(id2); assert.equal(await status(t), 'paid');
+  const list = (await s.call('/api/admin/orders', undefined, { cookie: c })).j.orders; assert.deepEqual([o, t].map(x => list.find(y => y.code === x.code).test), [0, 1], 'test payments are marked');
+  await A(own, { live: true, password: PASS }, 'PATCH'); assert.equal((await A(own, { password: PASS }, 'DELETE', '/live')).j.error, 'inuse'); assert.equal((await s.call('/api/admin/home', undefined, { cookie: own })).j.month.n, 1);
+  assert.ok((await s.call('/api/admin/team', undefined, { cookie: own })).j.log.some(l => l.who === 'Νίκος' && /αληθινές πληρωμές/.test(l.text))); await s.mf.dispose();
 });
 
 test('withdrawal is recorded and a copy is sent', async () => {

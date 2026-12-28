@@ -10,3 +10,5 @@ nav button{flex:none;background:none;border:0;padding:0 2px;min-height:44px;whit
 pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;color:var(--d)}
 .adm label.agree{font-weight:600}
 #out{margin-left:auto}.adm>.btn{justify-self:start}.olist .bar,.olist input[type=text]{grid-column:1/-1}
+.code{font:600 17px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;background:#000;border:1px solid #59625a;border-radius:4px;padding:12px 14px;user-select:all}.adm div.note{display:grid;gap:12px;justify-items:start}form.bar .f{flex:0 1 340px}form.bar{align-items:end}
+.kv h3{margin-top:26px}

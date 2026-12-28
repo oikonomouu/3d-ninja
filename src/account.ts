@@ -2,19 +2,32 @@ import { Env, Fail, Lang, body, cookie, email, hash, json, limit, secret, str, v
 import { mail, orderLink, OrderRow, ownerMail } from './mail';
 import { settings } from './shop';
 import { STATUS } from './words';
+import type { Who } from './team';
 
 const LIFE = { admin: 12 * 36e5, customer: 30 * 864e5 };
+export const OWNER: Who = { id: null, name: 'Ιδιοκτήτης', owner: true };
 type Role = keyof typeof LIFE;
 const NAME = (r: Role) => `__Host-${r}`;
 
-export async function openSession(env: Env, role: Role, customer: number | null = null) {
-  const t = secret(32);
-  await env.DB.prepare('INSERT INTO sessions(hash,role,customer_id,expires) VALUES(?,?,?,?)').bind(await hash(t), role, customer, Date.now() + LIFE[role]).run();
+/** An owner session is tied to the owner password, so changing the password ends it. */
+const stamp = (env: Env, t: string) => hash(`${t} ${env.ADMIN_PASSWORD}`);
+
+export async function openSession(env: Env, role: Role, of: { customer?: number; member?: number } = {}) {
+  const t = secret(32), owner = role === 'admin' && !of.member;
+  await env.DB.prepare('INSERT INTO sessions(hash,role,customer_id,member_id,stamp,expires) VALUES(?,?,?,?,?,?)').bind(await hash(t), role, of.customer ?? null, of.member ?? null, owner ? await stamp(env, t) : null, Date.now() + LIFE[role]).run();
   return `${NAME(role)}=${t}; Path=/; Secure; HttpOnly; SameSite=${role === 'admin' ? 'Strict' : 'Lax'}; Max-Age=${LIFE[role] / 1000}`;
 }
 export async function session(env: Env, req: Request, role: Role) {
   const t = cookie(req, NAME(role));
   return t ? env.DB.prepare('SELECT customer_id FROM sessions WHERE hash=? AND role=? AND expires>?').bind(await hash(t), role, Date.now()).first<{ customer_id: number | null }>() : null;
+}
+/** Who is signed in to the admin area: the owner, or a person who still has access. */
+export async function adminUser(env: Env, req: Request): Promise<Who | null> {
+  const t = cookie(req, NAME('admin')); if (!t) return null;
+  const s = await env.DB.prepare("SELECT s.member_id,s.stamp,m.name FROM sessions s LEFT JOIN members m ON m.id=s.member_id WHERE s.hash=? AND s.role='admin' AND s.expires>?").bind(await hash(t), Date.now()).first<{ member_id: number | null; stamp: string | null; name: string | null }>();
+  if (!s) return null;
+  if (s.member_id) return s.name ? { id: s.member_id, name: s.name, owner: false } : null;
+  return env.ADMIN_PASSWORD && s.stamp === await stamp(env, t) ? OWNER : null;
 }
 export async function closeSession(env: Env, req: Request, role: Role) {
   const t = cookie(req, NAME(role));
@@ -40,7 +53,7 @@ export async function login(env: Env, req: Request) {
   const r = await env.DB.prepare('DELETE FROM logins WHERE hash=? AND expires>? RETURNING email').bind(await hash(str(b.key, 'key', 100, 20)), Date.now()).first<{ email: string }>();
   const c = r && await env.DB.prepare('SELECT id FROM customers WHERE email=?').bind(r.email).first<{ id: number }>();
   if (!c) throw new Fail(403, 'login');
-  return json({ ok: true }, 200, { 'set-cookie': await openSession(env, 'customer', c.id) });
+  return json({ ok: true }, 200, { 'set-cookie': await openSession(env, 'customer', { customer: c.id }) });
 }
 export async function me(env: Env, req: Request, origin: string) {
   const s = await session(env, req, 'customer'); if (!s) throw new Fail(401, 'login');
